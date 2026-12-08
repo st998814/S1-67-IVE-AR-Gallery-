@@ -1,0 +1,86 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: ar-gallery-api
+    folder: AR Gallery
+    interval: 1m
+    rules:
+      - uid: api_error_rate_high
+        title: API error rate exceeds 5%
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: influxdb-app-monitoring
+            model:
+              datasource:
+                type: influxdb
+                uid: influxdb-app-monitoring
+              intervalMs: 1000
+              maxDataPoints: 43200
+              query: |
+                total = from(bucket: "app_monitoring")
+                  |> range(start: -5m)
+                  |> filter(fn: (r) => r._measurement == "http_requests")
+                  |> filter(fn: (r) => r._field == "count")
+                  |> group()
+                  |> sum(column: "_value")
+                  |> findRecord(fn: (key) => true, idx: 0)
+
+                errors = from(bucket: "app_monitoring")
+                  |> range(start: -5m)
+                  |> filter(fn: (r) => r._measurement == "http_requests")
+                  |> filter(fn: (r) => r._field == "count")
+                  |> filter(fn: (r) => r.status_class == "4xx" or r.status_class == "5xx")
+                  |> group()
+                  |> sum(column: "_value")
+                  |> findRecord(fn: (key) => true, idx: 0)
+
+                totalCount = if exists total._value then float(v: total._value) else 0.0
+                errorCount = if exists errors._value then float(v: errors._value) else 0.0
+                rate = if totalCount > 0.0 then (errorCount / totalCount) * 100.0 else 0.0
+
+                array.from(rows: [{_time: now(), _value: rate}])
+              rawQuery: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: threshold
+              conditions:
+                - evaluator:
+                    params:
+                      - 5
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - A
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+        noDataState: OK
+        execErrState: OK
+        for: 5m
+        annotations:
+          summary: API HTTP error rate is above 5% over a five-minute window.
+          description: Demonstration alert for the AR Gallery monitoring module. External notifications are not configured.
+        labels:
+          severity: warning
+          service: ar-gallery-api
+        isPaused: false

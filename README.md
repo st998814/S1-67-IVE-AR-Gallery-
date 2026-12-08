@@ -162,6 +162,7 @@ Entry scene: **`MobileViewerScene.unity`**.
 | Topic | Location |
 |-------|----------|
 | Backend setup & migrations | [backend/DEV_SETUP.md](backend/DEV_SETUP.md) |
+| Application monitoring (Grafana / InfluxDB) | [backend/MONITORING.md](backend/MONITORING.md) |
 | Backend tests | [backend/TESTING_INSTRUCTION.md](backend/TESTING_INSTRUCTION.md) |
 | Mobile ↔ backend networking | [MobileViewer/Assets/Scripts/docs/App/MobileViewerBackendDemoNetworking.md](MobileViewer/Assets/Scripts/docs/App/MobileViewerBackendDemoNetworking.md) |
 | Mobile viewer runtime API | [docs/api/mobileviewer/MobileViewerContentRuntime.md](docs/api/mobileviewer/MobileViewerContentRuntime.md) |

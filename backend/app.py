@@ -17,6 +17,7 @@ from blueprints.upload import upload_bp
 from config import get_config
 from db_pool import configure_pool, get_db_connection
 from logging_config import configure_logging, get_api_logger, get_db_logger
+from monitoring import init_metrics_middleware
 from vuforia_service import VuforiaConfig, delete_vuforia_target, register_vuforia_target
 
 
@@ -106,6 +107,9 @@ app.register_blueprint(content_bp)
 app.register_blueprint(targets_bp)
 app.register_blueprint(upload_bp)
 app.register_blueprint(system_bp)
+
+# Optional observability — disabled unless METRICS_ENABLED=true and InfluxDB is configured.
+init_metrics_middleware(app)
 
 
 @app.errorhandler(404)
